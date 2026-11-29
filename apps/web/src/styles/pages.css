@@ -1695,6 +1695,10 @@ fieldset.m-chips {
 .claude-queue-ended .claude-queue-state {
   color: var(--success-fg);
 }
+/* D79: an open session waiting for the user, in grey. */
+.claude-queue-waiting .claude-queue-state {
+  color: var(--fg-muted);
+}
 .claude-queue-text {
   margin: var(--space-1) 0 0;
   font-size: var(--text-sm);

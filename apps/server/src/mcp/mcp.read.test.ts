@@ -18,6 +18,8 @@ function insertSession(m: Mcp, projectId: number, sessionId: string, repo: strin
       repo,
       startedAt: now,
       lastHeartbeatAt: now,
+      // A Claude that is working is in a turn (D79).
+      inTurn: true,
       createdAt: now,
       updatedAt: now,
     })

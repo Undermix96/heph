@@ -94,7 +94,7 @@ export class BriefingService {
           .map(
             (s) =>
               `Claude session ${s.sessionId.slice(0, 8)}${s.repo ? ` on ${s.repo}` : ''} since ${isoTimestamp(s.startedAt)}` +
-              (s.isTesting ? ' (running tests)' : ''),
+              (s.isTesting ? ' (running tests)' : s.inTurn ? '' : ' (waiting for the user)'),
           )
           .join('; ')}`,
       );

@@ -32,7 +32,8 @@ describe("Claude's queue (D76)", () => {
           projectId: s.p.id,
           projectSlug: s.p.slug,
           projectName: 'Spot Welder',
-          state: 'working',
+          // Open, nothing written yet: waiting (D79).
+          state: 'waiting',
           startedAt: new Date(s.clock.now).toISOString(),
           endedAt: null,
           lastEntry: null,
@@ -131,5 +132,24 @@ describe("Claude's queue (D76)", () => {
     const s = setup();
     expectDomainError(() => s.d.sessions.queue({}), 'validation');
     expectDomainError(() => s.d.sessions.queue({ since: 'today' }), 'validation');
+  });
+
+  it('working and testing sessions come before waiting ones (D79)', () => {
+    const s = setup();
+    s.d.sessions.start('old-waiting', facts);
+    s.clock.advance(MIN);
+    s.d.sessions.start('new-waiting', facts);
+    s.clock.advance(MIN);
+    s.d.sessions.start('working', facts);
+    s.clock.advance(MIN);
+    s.d.sessions.start('newest-waiting', facts);
+    s.d.sessions.promptSubmit('working', facts);
+    const q = s.d.sessions.queue({ since: s.since });
+    expect(q.running.map((x) => [x.sessionId, x.state])).toEqual([
+      ['working', 'working'],
+      ['newest-waiting', 'waiting'],
+      ['new-waiting', 'waiting'],
+      ['old-waiting', 'waiting'],
+    ]);
   });
 });

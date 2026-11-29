@@ -200,6 +200,7 @@ describe('verify B5: hooks.json and manifests (D57)', () => {
   it('every event is a shell-form command hook on the script, no exec-form args', () => {
     const expected: Record<string, string> = {
       SessionStart: 'session-start',
+      UserPromptSubmit: 'user-prompt-submit',
       Stop: 'stop',
       PreToolUse: 'pre-tool-use',
       PostToolUse: 'post-tool-use',
@@ -224,6 +225,7 @@ describe('verify B5: hooks.json and manifests (D57)', () => {
   it('timeouts are 15 / 25 / 5 s and every curl --max-time chain fits inside them', () => {
     expect(TIMEOUT_MS).toEqual({
       'session-start': 15_000,
+      'user-prompt-submit': 5_000,
       stop: 25_000,
       'pre-tool-use': 5_000,
       'post-tool-use': 5_000,

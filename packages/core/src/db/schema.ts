@@ -403,6 +403,8 @@ export const claudeSessions = sqliteTable(
     lastStopAt: isoTime('last_stop_at'),
     /** Turns since the last diary nudge; null when the session was never nudged. */
     turnsSinceNudge: integer('turns_since_nudge'),
+    /** A turn is in progress: from the user's prompt to Stop (D79). Outside a turn the session waits. */
+    inTurn: bool('in_turn').notNull().default(false),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../api/client.js';
 import { RelativeTime } from '../../components/ui.js';
-import { useT } from '../../i18n/index.js';
+import { type MessageKey, useT } from '../../i18n/index.js';
 
 const COLLAPSED_KEY = 'heph.queue.collapsed';
 
@@ -36,6 +36,21 @@ export function useClaudeQueue() {
   });
 }
 
+/** Sessions at work (working or testing), waiting for the user (D79), ended today. */
+export function queueCounts(q: ClaudeQueueView) {
+  const waiting = q.running.filter((x) => x.state === 'waiting').length;
+  return { working: q.running.length - waiting, waiting, ended: q.ended.length };
+}
+
+export function queueCountsText(
+  c: ReturnType<typeof queueCounts>,
+  t: (key: MessageKey, params?: Record<string, string | number>) => string,
+): string {
+  return c.waiting > 0
+    ? t('queue.countsWaiting', { running: c.working, waiting: c.waiting, ended: c.ended })
+    : t('queue.counts', { running: c.working, ended: c.ended });
+}
+
 export function queueIsEmpty(q: ClaudeQueueView | undefined): boolean {
   return !q || (q.running.length === 0 && q.ended.length === 0);
 }
@@ -57,6 +72,7 @@ export function ClaudeQueue() {
   });
   if (queueIsEmpty(q.data)) return null;
   const data = q.data as ClaudeQueueView;
+  const c = queueCounts(data);
   const toggle = () => {
     const next = !collapsed;
     setCollapsed(next);
@@ -69,11 +85,9 @@ export function ClaudeQueue() {
   return (
     <aside className="claude-queue" aria-label={t('queue.title')}>
       <header className="claude-queue-head">
-        {data.running.length > 0 && <span className="dot dot-live" aria-hidden="true" />}
+        {c.working > 0 && <span className="dot dot-live" aria-hidden="true" />}
         <h2>{t('queue.title')}</h2>
-        <span className="meta">
-          {t('queue.counts', { running: data.running.length, ended: data.ended.length })}
-        </span>
+        <span className="meta">{queueCountsText(c, t)}</span>
         <button
           type="button"
           className="claude-queue-toggle"

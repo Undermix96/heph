@@ -1,5 +1,5 @@
 {
-  "description": "Heph: briefing at session start, live sessions, test detection, auto-diary and docs sync (D57, D58).",
+  "description": "Heph: briefing at session start, live sessions and turns, test detection, auto-diary and docs sync (D57, D58, D79).",
   "hooks": {
     "SessionStart": [
       {
@@ -8,6 +8,17 @@
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/heph-hook.sh\" session-start",
             "timeout": 15
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/heph-hook.sh\" user-prompt-submit",
+            "timeout": 5
           }
         ]
       }

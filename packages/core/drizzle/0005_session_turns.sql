@@ -1,0 +1,1 @@
+ALTER TABLE `claude_sessions` ADD `in_turn` integer DEFAULT false NOT NULL;

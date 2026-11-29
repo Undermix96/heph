@@ -44,6 +44,13 @@ export function hookRoutes(domain: Domain) {
     return c.text(text);
   });
 
+  // D79: the user sent a prompt; the session works until Stop.
+  r.post('/v1/user-prompt-submit', async (c) => {
+    const input = SessionInput.parse(await body(c));
+    domain.sessions.promptSubmit(input.session_id, facts(c, input));
+    return c.body(null, 204);
+  });
+
   r.post('/v1/stop', async (c) => {
     const input = StopInput.parse(await body(c));
     const block = domain.hooks.stop(
@@ -64,6 +71,9 @@ export function hookRoutes(domain: Domain) {
         command,
         facts(c, input),
       );
+    } else {
+      // Any tool call happens within a turn (D79).
+      domain.sessions.promptSubmit(input.session_id, facts(c, input));
     }
     return c.body(null, 204);
   });

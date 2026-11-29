@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Heph plugin hook (§9, D57, D58). Usage: heph-hook.sh <event>
-#   event: session-start | stop | pre-tool-use | post-tool-use | session-end
+#   event: session-start | user-prompt-submit | stop | pre-tool-use | post-tool-use | session-end
 #
 # Forwards the hook's stdin JSON to Heph's agent port with a few git facts as
 # headers and prints Heph's answer as the hook output. Needs only bash, git
@@ -125,7 +125,7 @@ case "$event" in
     [ "${out##*$'\n'}" = 200 ] && printf '%s\n' "${out%$'\n'*}"
     ;;
 
-  pre-tool-use | post-tool-use)
+  user-prompt-submit | pre-tool-use | post-tool-use)
     remote="$(git_remote)"
     # 2 s: a healthy Heph on the LAN answers in milliseconds; a hung one must not slow every
     # shell command down to the 5 s hook timeout (verification B5).

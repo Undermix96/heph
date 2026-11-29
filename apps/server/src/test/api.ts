@@ -44,6 +44,8 @@ export async function startApi() {
         lastHeartbeatAt: now,
         isTesting,
         testingSince: isTesting ? now : null,
+        // A Claude that is working is in a turn (D79).
+        inTurn: true,
         createdAt: now,
         updatedAt: now,
       })

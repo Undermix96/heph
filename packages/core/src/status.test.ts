@@ -150,6 +150,7 @@ describe('pure status functions', () => {
     startedAt: iso(0),
     lastHeartbeatAt: iso(0),
     testingSince: null,
+    inTurn: true,
   };
 
   it('computes activity, badge and group consistently', () => {

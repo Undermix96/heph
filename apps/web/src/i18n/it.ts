@@ -630,6 +630,8 @@ export const it = {
   'queue.state.working': 'al lavoro',
   'queue.state.testing': 'esegue test',
   'queue.state.ended': 'finita',
+  'queue.state.waiting': 'in attesa',
+  'queue.countsWaiting': '{running} in corso · {waiting} in attesa · {ended} oggi',
   'queue.noEntry': 'Ancora nessuna nota nel diario',
   'changes.error.blockedFinal':
     "Una modifica successiva, che non si può annullare, ha cambiato lo stesso elemento (#{id}, «{what}», evidenziata nell'elenco): questa modifica non si può più annullare.",

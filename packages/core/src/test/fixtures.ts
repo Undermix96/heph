@@ -86,6 +86,8 @@ export function insertLiveSession(
       lastHeartbeatAt: opts.lastHeartbeatAt ?? now,
       isTesting: opts.isTesting ?? false,
       testingSince: opts.isTesting ? now : null,
+      // A Claude that is working is in a turn (D79).
+      inTurn: true,
       createdAt: now,
       updatedAt: now,
     })

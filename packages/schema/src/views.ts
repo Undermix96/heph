@@ -133,6 +133,8 @@ export interface LiveSessionView {
   lastHeartbeatAt: IsoTime;
   isTesting: boolean;
   testingSince: IsoTime | null;
+  /** A turn is in progress (D79); otherwise the session waits for the user. */
+  inTurn: boolean;
 }
 
 export interface ProjectSummary {
@@ -317,7 +319,8 @@ export interface QueueItemView {
   projectId: number;
   projectSlug: string;
   projectName: string;
-  state: 'working' | 'testing' | 'ended';
+  /** `waiting`: open, outside a turn (D79). */
+  state: 'working' | 'testing' | 'waiting' | 'ended';
   startedAt: IsoTime;
   /** When it ended, or its last heartbeat for a session that went silent. */
   endedAt: IsoTime | null;

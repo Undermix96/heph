@@ -69,6 +69,7 @@ export class SessionsService {
           lastHeartbeatAt: iso(r.lastHeartbeatAt),
           isTesting: r.isTesting,
           testingSince: iso(r.testingSince),
+          inTurn: r.inTurn,
         },
       ]);
     }
@@ -113,14 +114,16 @@ export class SessionsService {
         projectId: s.projectId as number,
         projectSlug: slug,
         projectName: name,
-        state: live ? (s.isTesting ? 'testing' : 'working') : 'ended',
+        state: live ? (s.isTesting ? 'testing' : s.inTurn ? 'working' : 'waiting') : 'ended',
         startedAt: iso(s.startedAt),
         endedAt: iso(endedAt),
         lastEntry: last,
       };
       (live ? running : ended).push(item);
     }
-    running.sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+    // Working and testing sessions first, then the waiting ones (D79); newest start first.
+    const rank = (x: QueueItemView) => (x.state === 'waiting' ? 1 : 0);
+    running.sort((a, b) => rank(a) - rank(b) || b.startedAt.localeCompare(a.startedAt));
     ended.sort((a, b) => (b.endedAt ?? '').localeCompare(a.endedAt ?? ''));
     return { running, ended: ended.slice(0, QUEUE_ENDED_MAX) };
   }
@@ -160,7 +163,20 @@ export class SessionsService {
   start(sessionId: string, facts: HookFacts): SessionRow {
     return this.d.tx(() => {
       const row = this.upsert(sessionId, facts);
-      return this.update(row, { isTesting: false, testingSince: null, testingToolUseId: null });
+      return this.update(row, {
+        isTesting: false,
+        testingSince: null,
+        testingToolUseId: null,
+        inTurn: false,
+      });
+    });
+  }
+
+  /** UserPromptSubmit: a turn starts, the session is working until Stop (D79). */
+  promptSubmit(sessionId: string, facts: HookFacts): void {
+    this.d.tx(() => {
+      const row = this.upsert(sessionId, facts);
+      this.update(row, { inTurn: true });
     });
   }
 
@@ -171,7 +187,8 @@ export class SessionsService {
    */
   toolStart(sessionId: string, toolUseId: string | null, command: string, facts: HookFacts): void {
     this.d.tx(() => {
-      const row = this.upsert(sessionId, facts);
+      // A tool call happens only within a turn (D79: also without the UserPromptSubmit hook).
+      const row = this.update(this.upsert(sessionId, facts), { inTurn: true });
       if (!isTestCommand(command, this.d.settings.get().testCommandPatterns)) return;
       const ids = runIds(row);
       if (toolUseId && !ids.includes(toolUseId)) ids.push(toolUseId);
@@ -252,6 +269,7 @@ export class SessionsService {
         turnsSinceDiary,
         turnsSinceNudge,
         lastStopAt: now,
+        inTurn: false,
       });
       if (row.projectId !== null) this.d.projects.touch(row.projectId, now);
       return { nudge, projectId: row.projectId };
@@ -268,15 +286,16 @@ export class SessionsService {
       isTesting: false,
       testingSince: null,
       testingToolUseId: null,
+      inTurn: false,
     });
   }
 
-  /** An MCP write within a session counts as a heartbeat of an open session. */
+  /** An MCP write within a session counts as a heartbeat of an open session, inside a turn (D79). */
   heartbeat(sessionId: string): void {
     const now = this.d.now();
     this.d.db
       .update(claudeSessions)
-      .set({ lastHeartbeatAt: now, updatedAt: now })
+      .set({ lastHeartbeatAt: now, inTurn: true, updatedAt: now })
       .where(and(eq(claudeSessions.sessionId, sessionId), isNull(claudeSessions.endedAt)))
       .run();
   }
@@ -315,6 +334,7 @@ export class SessionsService {
         isTesting: false,
         testingSince: null,
         testingToolUseId: null,
+        inTurn: false,
         updatedAt: now,
       })
       .where(and(isNull(claudeSessions.endedAt), lte(claudeSessions.lastHeartbeatAt, cutoff)))

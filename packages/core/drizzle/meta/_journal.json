@@ -36,6 +36,13 @@
       "when": 1795801792451,
       "tag": "0004_revert",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1795944791965,
+      "tag": "0005_session_turns",
+      "breakpoints": true
     }
   ]
 }

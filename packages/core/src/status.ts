@@ -30,7 +30,8 @@ export interface ComputedStatus {
 /** Activity state (spec §6): computed from live sessions and last activity, never stored. */
 export function activityStateOf(p: StatusInput, env: StatusEnv): ActivityState {
   if (env.live.some((s) => s.isTesting)) return 'claude_testing';
-  if (env.live.length > 0) return 'claude_working';
+  // Only a turn in progress is work; an open session waiting for the user is not (D79).
+  if (env.live.some((s) => s.inTurn)) return 'claude_working';
   const age = env.now - p.lastActivityAt;
   if (age < env.settings.recentlyActiveDays * DAY_MS) return 'recently_active';
   if (age > env.settings.inactiveDays * DAY_MS) return 'inactive';

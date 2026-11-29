@@ -38,8 +38,11 @@ describe('SessionStart', () => {
     expect(text).toContain('Pass session_id "s1" to every write tool.');
     expect(d.sessions.projectFor('s1')).toBe(p.id);
     const live = d.projects.get(p.id);
-    expect(live.activityState).toBe('claude_working');
-    expect(live.liveSessions.map((s) => s.repo)).toEqual(['example/spot-welder']);
+    // Open but waiting for the user: live, not working (D79).
+    expect(live.activityState).toBe('recently_active');
+    expect(live.liveSessions.map((s) => [s.repo, s.inTurn])).toEqual([
+      ['example/spot-welder', false],
+    ]);
   });
 
   it('accepts HTTPS remotes and is case-insensitive on owner/name', () => {
@@ -161,7 +164,10 @@ describe('live sessions and testing', () => {
     d.hooks.sessionStart('s1', git());
     d.sessions.toolStart('s1', 'tu1', 'pytest', git());
     d.hooks.stop('s1', false, git());
-    expect(d.projects.get(p.id).activityState).toBe('claude_working');
+    // The turn is over too: the session waits for the user (D79).
+    const after = d.projects.get(p.id);
+    expect(after.activityState).toBe('recently_active');
+    expect(after.liveSessions[0]).toMatchObject({ isTesting: false, inTurn: false });
   });
 
   it('a session first seen by a tool hook (SessionStart missed) is created and linked', () => {
@@ -180,7 +186,9 @@ describe('live sessions and testing', () => {
     clock.advance(31 * MIN);
     expect(d.sessions.expireStale()).toBe(1);
     d.hooks.stop('s2', false, git());
-    expect(d.projects.get(p.id).activityState).toBe('claude_working');
+    // Reopened by the hook, waiting after its Stop (D79).
+    expect(d.projects.get(p.id).liveSessions.map((s) => s.sessionId)).toEqual(['s2']);
+    expect(d.projects.get(p.id).activityState).not.toBe('claude_working');
   });
 
   it('MCP writes with a session id heartbeat an open session only', () => {
@@ -312,5 +320,55 @@ describe('docs from the Stop hook', () => {
     d.projects.updateRepo(repoId, { docsPath: 'docs/ADR.md' }, UI);
     d.hooks.sessionStart('s1', git());
     expect(d.hooks.docsTarget('s1')).toEqual({ path: 'docs/ADR.md', hash: null });
+  });
+});
+
+describe('turns (D79)', () => {
+  it('open = waiting; prompt = working; Stop = waiting again', () => {
+    const { d, p } = setup();
+    d.hooks.sessionStart('s1', git());
+    expect(d.projects.get(p.id).activityState).not.toBe('claude_working');
+    d.sessions.promptSubmit('s1', git());
+    expect(d.projects.get(p.id).activityState).toBe('claude_working');
+    d.hooks.stop('s1', false, git());
+    expect(d.projects.get(p.id).activityState).not.toBe('claude_working');
+    expect(d.projects.get(p.id).liveSessions).toHaveLength(1);
+  });
+
+  it('a resumed session (SessionStart again) is waiting, even if a turn was cut off', () => {
+    const { d, p } = setup();
+    d.hooks.sessionStart('s1', git());
+    d.sessions.promptSubmit('s1', git());
+    d.hooks.sessionStart('s1', git());
+    expect(d.projects.get(p.id).liveSessions[0]?.inTurn).toBe(false);
+  });
+
+  it('without the UserPromptSubmit hook a tool call or an MCP write still marks the turn', () => {
+    const { d, p } = setup();
+    d.hooks.sessionStart('s1', git());
+    d.sessions.toolStart('s1', 'tu1', 'git status', git());
+    expect(d.projects.get(p.id).activityState).toBe('claude_working');
+    d.hooks.stop('s1', false, git());
+    d.sessions.heartbeat('s1');
+    expect(d.projects.get(p.id).activityState).toBe('claude_working');
+  });
+
+  it('a turn without Stop ends with the expiry window; SessionEnd ends it at once', () => {
+    const { d, p, clock } = setup();
+    d.hooks.sessionStart('s1', git());
+    d.sessions.promptSubmit('s1', git());
+    clock.advance(31 * MIN);
+    expect(d.projects.get(p.id).activityState).not.toBe('claude_working');
+    d.hooks.sessionStart('s2', git());
+    d.sessions.promptSubmit('s2', git());
+    d.sessions.end('s2', 'other');
+    expect(d.projects.get(p.id).activityState).not.toBe('claude_working');
+  });
+
+  it('a prompt from an unknown session creates it, linked by its repo', () => {
+    const { d, p } = setup();
+    d.sessions.promptSubmit('late', git());
+    expect(d.sessions.projectFor('late')).toBe(p.id);
+    expect(d.projects.get(p.id).activityState).toBe('claude_working');
   });
 });

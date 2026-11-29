@@ -50,7 +50,16 @@ describe('/hooks/v1 (agent port, D58)', () => {
     expect(r.data).toContain('# Briefing: Spot Welder');
     expect(r.data).toContain('Pass session_id "abc"');
     const detail = await uiReq('GET', `/api/projects/${p.id}`);
-    expect(detail.data.activityState).toBe('claude_working');
+    // Open, waiting for the user (D79); the prompt starts the turn.
+    expect(detail.data.liveSessions).toHaveLength(1);
+    expect(detail.data.activityState).not.toBe('claude_working');
+    const prompt = await hook('user-prompt-submit', { session_id: 'abc', prompt: 'ciao' });
+    expect(prompt.status).toBe(204);
+    expect((await uiReq('GET', `/api/projects/${p.id}`)).data.activityState).toBe('claude_working');
+    await hook('stop', { session_id: 'abc', stop_hook_active: false });
+    expect((await uiReq('GET', `/api/projects/${p.id}`)).data.activityState).not.toBe(
+      'claude_working',
+    );
   });
 
   it('pre/post-tool-use toggle testing for Bash and PowerShell test commands', async () => {

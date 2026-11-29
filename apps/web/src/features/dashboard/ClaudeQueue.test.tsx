@@ -95,6 +95,17 @@ describe('ClaudeQueue', () => {
     expect(seen[0]).toBe(startOfLocalDay());
   });
 
+  it('a waiting session is listed in grey after the working ones, with no live dot (D79)', async () => {
+    serve({ running: [item('w', { state: 'waiting', projectName: 'Mattinale' })], ended: [] });
+    renderApp(<ClaudeQueue />);
+    const box = await screen.findByRole('complementary', { name: 'Coda di Claude' });
+    expect(within(box).getByText('0 in corso · 1 in attesa · 0 oggi')).toBeTruthy();
+    const row = within(box).getByRole('listitem');
+    expect(row.className).toContain('claude-queue-waiting');
+    expect(within(row).getByText('in attesa')).toBeTruthy();
+    expect(box.querySelector('.dot-live')).toBeNull();
+  });
+
   it('says when a running session has no note yet', async () => {
     serve({ running: [item('a')], ended: [] });
     renderApp(<ClaudeQueue />);

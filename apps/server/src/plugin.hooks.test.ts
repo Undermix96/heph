@@ -126,7 +126,9 @@ describe.skipIf(BASH === null)(
       expect(r.code).toBe(0);
       expect(r.stdout).toContain('# Briefing: Spot Welder');
       expect(r.stdout).toContain('Pass session_id "sess-a"');
-      expect(s.d.projects.get(p.data.id).activityState).toBe('claude_working');
+      // Open, waiting for the user (D79).
+      expect(s.d.projects.get(p.data.id).liveSessions).toHaveLength(1);
+      expect(s.d.projects.get(p.data.id).activityState).not.toBe('claude_working');
       const row = s.d.sessions.row('sess-a');
       expect(row?.lastHeadSha).toMatch(/^[0-9a-f]{40}$/);
       expect(row?.lastWorktreeHash).toMatch(/^[0-9a-f]{40}$/);
@@ -184,7 +186,13 @@ describe.skipIf(BASH === null)(
       );
       expect(down.code).toBe(0);
       expect(down.stdout).toContain('not reachable at http://127.0.0.1:9');
-      for (const ev of ['stop', 'pre-tool-use', 'post-tool-use', 'session-end']) {
+      for (const ev of [
+        'user-prompt-submit',
+        'stop',
+        'pre-tool-use',
+        'post-tool-use',
+        'session-end',
+      ]) {
         const r = await run(
           ev,
           { session_id: 's1' },

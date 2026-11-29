@@ -19,7 +19,8 @@ import { pathGroups } from './path.js';
 export function Overview({ p }: { p: ProjectDetail }) {
   const t = useT();
   const { date } = useI18n();
-  const live = p.liveSessions[0];
+  // Only a turn in progress is work (D79); a session waiting for the user shows nothing.
+  const live = p.liveSessions.find((s) => s.isTesting) ?? p.liveSessions.find((s) => s.inTurn);
   const phone = useMedia(PHONE);
   const openTasks = p.phases
     .filter((ph) => ph.status !== 'done')
@@ -162,7 +163,7 @@ function PathBox({ p }: { p: ProjectDetail }) {
   const tone =
     p.lifecycleStatus === 'awaiting_manual_test'
       ? 'attention'
-      : p.liveSessions.length
+      : p.liveSessions.some((s) => s.inTurn || s.isTesting)
         ? 'ai'
         : 'accent';
   const state = (done: boolean) => t(done ? 'overview.done' : 'overview.todo');

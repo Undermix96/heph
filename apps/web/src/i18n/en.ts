@@ -620,6 +620,8 @@ export const en: Record<MessageKey, string> = {
   'queue.state.working': 'working',
   'queue.state.testing': 'running tests',
   'queue.state.ended': 'ended',
+  'queue.state.waiting': 'waiting',
+  'queue.countsWaiting': '{running} running · {waiting} waiting · {ended} today',
   'queue.noEntry': 'No diary note yet',
   'changes.error.blockedFinal':
     'A later change that cannot be undone touched the same item (#{id}, “{what}”, highlighted in the list): this change can no longer be undone.',

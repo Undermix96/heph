@@ -29,8 +29,8 @@ export class HooksService {
   constructor(private readonly d: Domain) {}
 
   /** SessionStart: the text injected into Claude's context (stdout of the hook). */
-  sessionStart(sessionId: string, facts: HookFacts): string {
-    const row = this.d.sessions.start(sessionId, facts);
+  sessionStart(sessionId: string, facts: HookFacts, source?: string | null): string {
+    const row = this.d.sessions.start(sessionId, facts, source);
     if (row.projectId !== null) {
       const header =
         '# Heph session start\n\nThis session is tracked in Heph (Hephaestus). ' +

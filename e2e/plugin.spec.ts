@@ -25,6 +25,8 @@ async function agent() {
 test('a Claude session from the plugin shows live, testing, in the diary, then ends', async ({
   page,
 }) => {
+  // Several waits on the 10 s dashboard polling (D52), one more since D79.
+  test.setTimeout(90_000);
   const api = await agent();
   const created = await api.post('/api/projects', {
     data: {
@@ -42,7 +44,13 @@ test('a Claude session from the plugin shows live, testing, in the diary, then e
 
   await page.goto('/');
   const tile = page.locator('.tile', { hasText: LAMP });
-  await expect(tile.getByText('Claude al lavoro')).toBeVisible();
+  // Open but waiting for the user: not "working" (D79).
+  await expect(page.getByRole('complementary', { name: 'Coda di Claude' })).toContainText(
+    'in attesa',
+  );
+  await expect(tile.getByText('Claude al lavoro')).toHaveCount(0);
+  await hook('user-prompt-submit', { prompt: 'Monta la lente (inventato)' });
+  await expect(tile.getByText('Claude al lavoro')).toBeVisible({ timeout: 15_000 });
 
   await hook('pre-tool-use', {
     tool_name: 'PowerShell',

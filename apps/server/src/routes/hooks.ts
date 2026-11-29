@@ -40,7 +40,8 @@ export function hookRoutes(domain: Domain) {
 
   r.post('/v1/session-start', async (c) => {
     const input = SessionInput.parse(await body(c));
-    const text = domain.hooks.sessionStart(input.session_id, facts(c, input));
+    const source = typeof input.source === 'string' ? input.source : null;
+    const text = domain.hooks.sessionStart(input.session_id, facts(c, input), source);
     return c.text(text);
   });
 

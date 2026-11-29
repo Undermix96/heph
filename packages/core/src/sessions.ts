@@ -160,9 +160,12 @@ export class SessionsService {
   }
 
   /** SessionStart: opens (or reopens) the session and links it to the repo's project. */
-  start(sessionId: string, facts: HookFacts): SessionRow {
+  start(sessionId: string, facts: HookFacts, source?: string | null): SessionRow {
     return this.d.tx(() => {
       const row = this.upsert(sessionId, facts);
+      // An auto-compact fires SessionStart in the middle of a turn that goes on:
+      // the turn and a test run in progress are kept (D80).
+      if (source === 'compact') return row;
       return this.update(row, {
         isTesting: false,
         testingSince: null,

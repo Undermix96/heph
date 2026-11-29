@@ -94,7 +94,8 @@ test("Claude's queue shows a running session, then the ended one", async ({ page
   const p = (await created.json()) as { id: number };
   const hook = (event: string, data: Record<string, unknown> = {}) =>
     api.post(`/hooks/v1/${event}`, { data: { session_id: SESSION, ...data }, headers: GIT });
-  await hook('session-start', { source: 'startup', cwd: 'D:Gitorologio' });
+  await hook('session-start', { source: 'startup', cwd: 'D:\\Git\\orologio' });
+  await hook('user-prompt-submit', { prompt: 'Regola il pendolo (inventato)' });
   await api.post(`/api/projects/${p.id}/diary`, {
     data: { body: '## Regolato il pendolo\nDettagli.' },
     headers: { 'x-heph-session-id': SESSION },
@@ -106,6 +107,10 @@ test("Claude's queue shows a running session, then the ended one", async ({ page
   await expect(row.getByText('al lavoro')).toBeVisible();
   await expect(row.getByText('Regolato il pendolo')).toBeVisible();
   await page.screenshot({ path: '.e2e-data/screens/desktop/05-claude-queue.png' });
+
+  // End of the turn: the open session waits for the user, in grey (D79).
+  await hook('stop', { stop_hook_active: false });
+  await expect(row.getByText('in attesa')).toBeVisible({ timeout: 15_000 });
 
   await hook('session-end', { reason: 'prompt_input_exit' });
   await expect(row.getByText(/finita/)).toBeVisible({ timeout: 15_000 });

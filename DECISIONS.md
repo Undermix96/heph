@@ -726,3 +726,11 @@ Alternatives rejected:
 
 - Working from the first real activity only (no new hook): after a turn the session would still show "working" for up to 30 minutes while it waits for the user.
 - Hiding waiting sessions from the queue: the owner wants to see that a session is open.
+
+## D80 — An auto-compact keeps the turn (2026-11-29)
+
+Decision: Refines D79. SessionStart with `source: "compact"` (Claude Code compacting the context during a long turn) keeps the session's turn and test run; `startup`, `resume` and `clear` still end them.
+Why: Independent verification D9 (2026-11-29): a long turn showed "waiting" after an auto-compact while Claude kept working.
+Alternatives rejected:
+
+- A matcher in hooks.json that skips compact: the briefing is still wanted after a compact.

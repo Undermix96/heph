@@ -134,7 +134,7 @@ Two independent layers, combined into one displayed badge.
 
 **Activity state** (computed, never set):
 
-- `claude_working` — an open Claude Code session on a linked repo (heartbeats from hooks; auto-expires after N minutes without events)
+- `claude_working` — a Claude Code session on a linked repo is in a turn: from the user's prompt to the end of Claude's answer (D79). An open session outside a turn is only "waiting". Sessions auto-expire after N minutes without events.
 - `claude_testing` — sub-state: a hook detected a test command running (configurable patterns: `npm test`, `pnpm test`, `pytest`, `playwright`, `vitest`, `go test`, …)
 - `recently_active` — last activity < X days (default 7)
 - `idle` — between thresholds
@@ -214,6 +214,7 @@ A **Claude Code plugin versioned in this repository** bundles: MCP server config
 - `SessionStart`: read `git remote` from cwd → call `/hooks/session-start` with repo + session_id → stdout injects into context: the **project briefing** + **global rules** (docs/comments/commits in English, track state via MCP, decisions in `DECISIONS.md`, current session_id to pass to `log_progress`). If the repo is not linked to any project, the injected text tells Claude to propose registering it.
 - `Stop` (end of every turn): heartbeat. Then decide whether a diary entry is due: changed files or new commits since last entry, or N turns / X minutes of work without one. If due, return a block decision with instructions ("update the project diary: what was done, where you stopped, next step"); respect `stop_hook_active` to avoid loops. Also: if `DECISIONS.md` hash changed, upload its content.
 - `PreToolUse` / `PostToolUse` on Bash: match test command patterns → mark session `is_testing` on/off.
+- `UserPromptSubmit`: the session is in a turn ("working") until the next `Stop` (D79).
 - `SessionEnd`: close the session.
 - Sessions without events for N minutes are closed server-side.
 

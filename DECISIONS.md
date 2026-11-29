@@ -717,3 +717,12 @@ Alternatives rejected:
 
 - A second Claude block on top: two blocks with the same information.
 - A horizontally scrolling table: the action is hidden.
+
+## D79 — "Claude working" means a turn in progress (2026-11-29)
+
+Decision: A Claude Code session is "working" only during a turn: from the user's prompt to the end of Claude's answer. The plugin adds a `UserPromptSubmit` hook (`POST /hooks/v1/user-prompt-submit`) that sets `claude_sessions.in_turn`; Stop, SessionStart, SessionEnd and expiry clear it; a shell tool call (PreToolUse) or an MCP write within the session also sets it, so a plugin without the new hook still shows work once Claude acts. An open session outside a turn is "waiting": Claude's queue lists it as "in attesa" in grey, after the working ones, and it gives no "Claude working" label, project banner or activity state; testing stays as before. A turn interrupted without a Stop stays "working" until the next prompt, Stop or the expiry window. Updates §6 and §9 of the spec, and D76.
+Why: Owner report of 2026-11-29: a session opened or resumed without writing anything showed "al lavoro" in the queue for 30 minutes (SessionStart counted as work). Owner chose this option (D1).
+Alternatives rejected:
+
+- Working from the first real activity only (no new hook): after a turn the session would still show "working" for up to 30 minutes while it waits for the user.
+- Hiding waiting sessions from the queue: the owner wants to see that a session is open.

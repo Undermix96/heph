@@ -24,11 +24,11 @@
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.13",
-    "@types/react": "*",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "*",
     "@vitejs/plugin-react": "*",
     "happy-dom": "^21.0.4",
-    "msw": "^3.0.7",
-    "vite": "*"
+    "msw": "^3.0.8",
+    "vite": "^8.4.0"
   }
 }

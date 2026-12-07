@@ -22,7 +22,7 @@
   "devDependencies": {
     "@modelcontextprotocol/client": "^2.4.0",
     "@types/busboy": "*",
-    "tsdown": "*",
+    "tsdown": "^0.23.8",
     "tsx": "*"
   }
 }

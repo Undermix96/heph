@@ -12,12 +12,12 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@heph/schema": "*",
-    "@primer/octicons-react": "^19.43.0",
-    "@tanstack/react-query": "^5.108.4",
+    "@primer/octicons-react": "^19.43.1",
+    "@tanstack/react-query": "^5.108.7",
     "react": "*",
     "react-dom": "*",
     "react-markdown": "^10.1.0",
-    "react-router": "^8.5.3",
+    "react-router": "^8.5.4",
     "remark-gfm": "^4.0.1"
   },
   "devDependencies": {

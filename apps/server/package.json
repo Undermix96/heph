@@ -20,9 +20,9 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
-    "@modelcontextprotocol/client": "^2.4.0",
+    "@modelcontextprotocol/client": "^2.5.0",
     "@types/busboy": "*",
-    "tsdown": "*",
+    "tsdown": "^0.23.10",
     "tsx": "*"
   }
 }

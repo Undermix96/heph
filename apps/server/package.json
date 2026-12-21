@@ -10,11 +10,11 @@
   "dependencies": {
     "@heph/core": "*",
     "@heph/schema": "*",
-    "@hono/node-server": "*",
+    "@hono/node-server": "^2.1.13",
     "@hono/zod-validator": "*",
-    "@modelcontextprotocol/server": "^2.4.0",
+    "@modelcontextprotocol/server": "^2.6.0",
     "busboy": "*",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "hono": "*",
     "pino": "*",
     "zod": "^4.0.0"
